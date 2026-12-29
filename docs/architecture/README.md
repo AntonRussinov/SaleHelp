@@ -6,7 +6,7 @@ reviews with OpenAI. Sellers use it through a Telegram bot and a web app.
 
 ![SaleHelp system architecture](architecture.svg)
 
-The backend source is in [AntonRussinov/SaleHelp-public](https://github.com/AntonRussinov/SaleHelp-public).
+The backend source is in [AntonRussinov/SaleHelp](https://github.com/AntonRussinov/SaleHelp).
 
 ## Components
 
@@ -103,12 +103,43 @@ flowchart LR
 Generating and sending are separate jobs. If Wildberries is unavailable or the rate limit is used up, the saved reply
 waits for the next run and is not generated again.
 
+## Deployment
+
+The backend runs on Google Cloud.
+
+```mermaid
+flowchart TB
+    Web[Web app] -- HTTPS --> Run
+    TGIn[Telegram webhook] -- HTTPS --> Run
+    Dev[Developer] -- gcloud deploy --> Run
+    subgraph GCP[Google Cloud]
+        Run["Cloud Run: Go container<br/>1 to 3 instances"]
+        Run -- SQL --> SQL[("Cloud SQL<br/>PostgreSQL")]
+        Run -- secrets as env variables --> SM[Secret Manager]
+    end
+    Run -- HTTPS --> Ext["Wildberries, Telegram,<br/>OpenAI, Google Identity"]
+```
+
+| Part | Setup |
+|------|-------|
+| Compute | Cloud Run runs the image built from the [Dockerfile](https://github.com/AntonRussinov/SaleHelp/blob/main/Dockerfile). |
+| Scaling | From 1 to 3 instances. |
+| Database | Cloud SQL for PostgreSQL. |
+| Secrets | Kept in Secret Manager and passed to the app as environment variables, which override the config file. |
+| Release | Deployed by hand with `gcloud`. GitHub Actions runs lint, build and tests, but does not deploy. |
+
+**Why one instance is always on.** Cron jobs and the delivery worker run inside the same process as the API. At least one
+instance with CPU always allocated keeps them working when there is no HTTP traffic.
+
+**Limits when scaled out.** Digests and AI jobs have no shared lock, so they can run on more than one instance.
+Wildberries rate limits are counted in memory by each instance. Shared locks or a separate worker service would fix both.
+
 ## API notes for the web app
 
 | Topic | Details |
 |-------|---------|
 | Base path | `/api/v1` |
-| Specification | [swagger.yaml](https://github.com/AntonRussinov/SaleHelp-public/blob/main/docs/swagger.yaml) (Swagger 2.0). Swagger UI is at `/swagger/index.html` unless the environment is `production`. |
+| Specification | [swagger.yaml](https://github.com/AntonRussinov/SaleHelp/blob/main/docs/swagger.yaml) (Swagger 2.0). Swagger UI is at `/swagger/index.html` unless the environment is `production`. |
 | Authentication | `Authorization: Bearer <JWT>`. The token lasts 24 hours and there is no refresh token, so a `401` means signing in again. |
 | Local mode | With `service.environment: local` the backend skips the JWT check on user routes and acts as a fixed test user. |
 | CORS | The web app origin must be listed in `service.allowedorigins`. Local mode also accepts `localhost` on any port. |

@@ -1,6 +1,6 @@
 # SaleHelp (Accellero)
 
-[![CI](https://github.com/AntonRussinov/SaleHelp-public/actions/workflows/ci.yml/badge.svg)](https://github.com/AntonRussinov/SaleHelp-public/actions/workflows/ci.yml)
+[![CI](https://github.com/AntonRussinov/SaleHelp/actions/workflows/ci.yml/badge.svg)](https://github.com/AntonRussinov/SaleHelp/actions/workflows/ci.yml)
 
 **English** | [Русский](README.ru.md)
 
@@ -34,7 +34,8 @@ subscriptions and quotas, and exposes a JWT-protected REST API for a web front e
 [![SaleHelp system architecture](docs/architecture/architecture.svg)](docs/architecture/README.md)
 
 [Architecture overview](docs/architecture/README.md) describes the components, the main flows
-(shop sync and alerts, sign-in and Telegram linking, AI replies) and what the web app needs to know about the API.
+(shop sync and alerts, sign-in and Telegram linking, AI replies), the Google Cloud deployment (Cloud Run, Cloud SQL,
+Secret Manager) and what the web app needs to know about the API.
 
 Dependencies are wired by hand in [internal/app/di](internal/app/di) (`Provider`), without a DI framework.
 `domain/` holds entities and errors and does not depend on infrastructure.
