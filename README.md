@@ -16,7 +16,7 @@ subscriptions and quotas, and exposes a JWT-protected REST API for a web front e
 
 - **Wildberries sync** - several shops per account; orders (FBS/DBW/DBS), products and sizes, warehouses,
   price and stock snapshots, feedback and questions, daily sales and refusals. Basic and service WB tokens use different rate-limit policies.
-- **Telegram bot** - webhook-based (`POST /telegram/webhook`, optional secret header); shop onboarding,
+- **Telegram bot** - webhook-based (`POST /api/v1/telegram/webhook`, optional secret header); shop onboarding,
   shop and chat management, invite links, `/orders`, `/alerts`, `/abc_now`, answering WB questions from the chat.
 - **Alerts** - rules per shop (`price_drop`, `stock_low`, `stock_zero`) evaluated against stored snapshots,
   with deduplicated delivery to Telegram chats and per-event notification settings.
@@ -26,28 +26,15 @@ subscriptions and quotas, and exposes a JWT-protected REST API for a web front e
   settings and rules, text sanitizing, monthly quota; generation and sending to WB are separate scheduled jobs.
 - **Subscriptions** - plans, add-on packages, access levels and limits, expiry notifications, monthly AI quota reset.
 - **Auth** - Google sign-in (`id_token`) and email/password; JWT issued by the service; Telegram account linking;
-  role-based access rules (Casbin).
+  admin-only routes check the role claim in the token.
 - **Scheduler** - cron jobs (robfig/cron) with a DB lease per shop so several instances do not sync the same shop.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Client[Web front end] -->|REST + JWT| Handlers
-    TG[Telegram] -->|webhook| Handlers
-    subgraph App["Go service (cmd/salehelp)"]
-        Handlers["Echo handlers + middleware"] --> Services["Services (business logic)"]
-        Scheduler["Scheduler (cron jobs)"] --> Services
-        Services --> Storage["Storage (GORM repositories)"]
-        Services --> WB["Adapter: Wildberries client + rate limiter"]
-        Services --> TGA["Adapter: Telegram notifier"]
-        Services --> AI["Adapter: OpenAI client"]
-    end
-    Storage --> PG[(PostgreSQL)]
-    WB --> WBAPI[Wildberries API]
-    TGA --> TGAPI[Telegram Bot API]
-    AI --> OAI[OpenAI API]
-```
+[![SaleHelp system architecture](docs/architecture/architecture.svg)](docs/architecture/README.md)
+
+[Architecture overview](docs/architecture/README.md) describes the components, the main flows
+(shop sync and alerts, sign-in and Telegram linking, AI replies) and what the web app needs to know about the API.
 
 Dependencies are wired by hand in [internal/app/di](internal/app/di) (`Provider`), without a DI framework.
 `domain/` holds entities and errors and does not depend on infrastructure.
@@ -64,7 +51,7 @@ Versions are taken from [go.mod](go.mod).
 | Migrations | [goose](https://github.com/pressly/goose) (SQL files in `db/migrations`) |
 | Scheduling | robfig/cron v3.0.1 |
 | Config | Viper v1.19.0 (YAML) + environment overrides |
-| Auth | golang-jwt v5.3.1, Google API client, Casbin v2.98.0 |
+| Auth | golang-jwt v5.3.1, Google API client |
 | AI | OpenAI via langchaingo v0.1.14 |
 | Rate limiting | golang.org/x/time v0.14.0 (token bucket) |
 | Testing | testify v1.11.1, go-sqlmock v1.5.2, mockery |
@@ -84,7 +71,7 @@ make migrate-up
 
 # 3. Configuration
 cp configs/config.example.yml configs/config.yml
-# optional secrets via env (the app does not read .env files itself)
+# secrets via env (the app does not read .env files itself)
 cp .env.example .env && set -a && source .env && set +a
 
 # 4. Run
@@ -104,8 +91,8 @@ file values. The full list of keys with placeholder values is in
 | Environment variable | Overrides / purpose |
 |----------------------|---------------------|
 | `DATABASE_URL` | `service.db.connstring` (PostgreSQL DSN); also used by `make migrate-*` |
-| `TELEGRAM_BOT_TOKEN` | `service.telegramtoken` |
-| `JWT_SECRET` | `service.jwt_secret`; without it the `/auth/*` routes are not registered |
+| `TELEGRAM_BOT_TOKEN` | `service.telegramtoken`; required, the app does not start with an empty token |
+| `JWT_SECRET` | `service.jwt_secret`; without it only `/products` and the Telegram webhook are registered under `/api/v1` |
 | `GOOGLE_CLIENT_ID` | `service.google_auth.client_id` (fallback when not set in the file) |
 | `OPENAI_API_KEY` | `service.ai.api_key`; without a key AI replies are disabled |
 | `WB_X_CLIENT_SECRET` | `service.wb_x_client_secret` (sent as `X-Client-Secret` when set) |
@@ -134,7 +121,7 @@ internal/services/     business logic (monitoring, alert, ai_reply, subscription
 internal/storage/      GORM repositories (pggorm/repository/*)
 internal/adapter/      wb (client, DTOs, mappers, rate limiter), telegram, ai
 internal/scheduler/    cron runner and jobs
-internal/access/       Casbin-based access manager
+internal/access/       Casbin-based access manager (not wired into the app yet)
 pkg/                   reusable packages: ai, auth, logger, notify, validator, ...
 db/migrations/         goose SQL migrations
 mocks/                 mockery-generated mocks

@@ -121,6 +121,10 @@
 | Деплой | Docker, GCP Cloud Run |
 | Конфиг | Viper (YAML + env / Secret Manager) |
 
+[![Архитектура SaleHelp](docs/architecture/architecture.svg)](docs/architecture/README.md)
+
+Подробнее: [описание архитектуры](docs/architecture/README.md) (на английском).
+
 Слоёная архитектура с ручным DI (`internal/app/di/`):
 ```
 Handler → Service → Repository → DB
@@ -159,4 +163,4 @@ make fix          # автоисправление lint-ошибок
 | `domain/` | Доменные типы и ошибки |
 | `pkg/` | ai (prompt, cost, model routing), notify/telegram, logger |
 | `db/migrations/` | SQL-миграции (goose) |
-| `docs/` | Swagger-спецификация; `docs/frontend/` — документация для фронтенда |
+| `docs/` | Swagger-спецификация; `docs/architecture/` — схема и описание архитектуры |
