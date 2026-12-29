@@ -918,13 +918,14 @@ paths:
       - auth
   /v1/products:
     get:
-      description: Товары по идентификатору (query). Используйте GET /v1/shops/{shopId}/products
-        для списка по магазину с JWT.
+      description: Товары магазина по query-параметру id. Доступ только у владельца
+        магазина. Для списка с пагинацией используйте GET /v1/shops/{shopId}/products.
       parameters:
-      - description: Идентификатор магазина/мерчанта
+      - description: ID магазина
         in: query
         name: id
-        type: string
+        required: true
+        type: integer
       produces:
       - application/json
       responses:
@@ -938,10 +939,20 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/api.HTTPError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api.HTTPError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/api.HTTPError'
         "500":
           description: Internal Server Error
           schema:
             $ref: '#/definitions/api.HTTPError'
+      security:
+      - BearerAuth: []
       summary: Список товаров
       tags:
       - products

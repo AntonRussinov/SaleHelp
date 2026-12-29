@@ -40,7 +40,7 @@ func (prov *Provider) InitHandlers() error {
 
 	prov.Handlers.Shop = shop.NewHandler(prov.Services.Monitoring, prov.Services.Shop, prov.Repositories.Shop, prov.Repositories.Product, prov.Repositories.Subscription)
 	prov.Handlers.TelegramBot = telegram.NewHandler(prov.Services.TelegramBot, prov.cfg.TelegramSecret)
-	prov.Handlers.Product = product.NewHandler(prov.Services.ProductList, nil)
+	prov.Handlers.Product = product.NewHandler(prov.Services.ProductList, nil, prov.Repositories.Shop)
 	prov.Handlers.Subscription = subscription.NewHandler(prov.Services.Subscription, prov.Repositories.Shop)
 	prov.Handlers.Alert = alert.NewHandler(prov.Services.AlertService, prov.Repositories.Shop, prov.log)
 	prov.Handlers.AISettings = aisettingshandler.NewHandler(prov.Repositories.AISettings, prov.Repositories.Shop, prov.Repositories.Subscription)

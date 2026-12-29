@@ -422,7 +422,12 @@ const docTemplate = `{
         },
         "/v1/products": {
             "get": {
-                "description": "Товары по идентификатору (query). Используйте GET /v1/shops/{shopId}/products для списка по магазину с JWT.",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Товары магазина по query-параметру id. Доступ только у владельца магазина. Для списка с пагинацией используйте GET /v1/shops/{shopId}/products.",
                 "produces": [
                     "application/json"
                 ],
@@ -432,10 +437,11 @@ const docTemplate = `{
                 "summary": "Список товаров",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "Идентификатор магазина/мерчанта",
+                        "type": "integer",
+                        "description": "ID магазина",
                         "name": "id",
-                        "in": "query"
+                        "in": "query",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -450,6 +456,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.HTTPError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/api.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/api.HTTPError"
                         }
