@@ -173,7 +173,6 @@ func (prov *Provider) registerV1Routes(group *echo.Group) {
 
 	//protected := group.Group("", handlers.Auth.HeaderMiddleware())
 
-	registerTagRoutes(group, handlers.Product)
 	registerAuthGoogleRoutes(group, prov)
 	registerTelegramRoutes(group, handlers.TelegramBot)
 }
@@ -227,6 +226,7 @@ func registerAuthGoogleRoutes(e *echo.Group, prov *Provider) {
 	registerNotificationSettingsRoutes(protected, prov.Handlers.NotificationSettings)
 	registerSubscriptionStatusRoute(protected, prov.Handlers.Subscription)
 	registerAccountRoutes(protected, prov.Handlers.Account)
+	registerTagRoutes(protected, prov.Handlers.Product)
 	adminProtected := e.Group("", middleware.AdminAuth(prov.Services.AuthGoogle, auth_google_handler.SetJWTContext))
 	registerSubscriptionGrantRoute(adminProtected, prov.Handlers.Subscription)
 }

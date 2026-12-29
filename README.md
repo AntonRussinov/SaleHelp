@@ -93,7 +93,7 @@ file values. The full list of keys with placeholder values is in
 |----------------------|---------------------|
 | `DATABASE_URL` | `service.db.connstring` (PostgreSQL DSN); also used by `make migrate-*` |
 | `TELEGRAM_BOT_TOKEN` | `service.telegramtoken`; required, the app does not start with an empty token |
-| `JWT_SECRET` | `service.jwt_secret`; without it only `/products` and the Telegram webhook are registered under `/api/v1` |
+| `JWT_SECRET` | `service.jwt_secret`; without it only the Telegram webhook is registered under `/api/v1` |
 | `GOOGLE_CLIENT_ID` | `service.google_auth.client_id` (fallback when not set in the file) |
 | `OPENAI_API_KEY` | `service.ai.api_key`; without a key AI replies are disabled |
 | `WB_X_CLIENT_SECRET` | `service.wb_x_client_secret` (sent as `X-Client-Secret` when set) |
