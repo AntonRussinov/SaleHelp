@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
         with:
-          fetch-depth: 0 # needed by only-new-issues to diff against the base
+          fetch-depth: 0 # full history to find the merge base with main
       - uses: actions/setup-go@v5.5.0
         with:
           go-version-file: go.mod
@@ -24,7 +24,9 @@ jobs:
       - uses: golangci/golangci-lint-action@v6.5.2
         with:
           version: v1.64.8
-          only-new-issues: true
+          # Not only-new-issues: on the first push of a branch it has no base commit
+          # to compare with and falls back to linting the whole code base.
+          args: --new-from-merge-base=origin/main
 
   test:
     name: Build, vet, test
